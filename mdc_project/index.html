@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Helmet Dashboard</title>
+  <style>
+    :root {
+      --bg-a: #eef6f4;
+      --bg-b: #f9f6ef;
+      --card: rgba(255, 255, 255, 0.86);
+      --line: rgba(17, 24, 39, 0.12);
+      --text: #1d2a2c;
+      --muted: #5c6f71;
+      --accent: #0c8f7a;
+      --accent-soft: #d7f3ed;
+      --danger: #c63f2f;
+      --safe: #167a4f;
+      --shadow: 0 10px 35px rgba(26, 44, 47, 0.12);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, #ffffff 0%, transparent 35%),
+        radial-gradient(circle at 85% 90%, #dff2ee 0%, transparent 30%),
+        linear-gradient(130deg, var(--bg-a), var(--bg-b));
+      animation: fadeIn 650ms ease;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .sidebar {
+      border-right: 1px solid rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(8px);
+      background: rgba(14, 50, 52, 0.9);
+      color: #f5fbfa;
+      padding: 22px 16px;
+    }
+
+    .sidebar h2 {
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar p {
+      color: #cce5e2;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .worker-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .worker-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f1fbf9;
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .worker-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .worker-btn.active {
+      background: linear-gradient(135deg, #17aa91, #0c8f7a);
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(12, 143, 122, 0.4);
+    }
+
+    .main {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      backdrop-filter: blur(6px);
+      animation: liftIn 420ms ease;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(150deg, #dff2ee, #f4f9f7);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0d6c5c;
+    }
+
+    .name {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .wearing {
+      color: #0d6b5b;
+      background: #d8f4ed;
+      border-color: #a4e2d2;
+    }
+
+    .not-wearing {
+      color: #9c3f15;
+      background: #fff1e8;
+      border-color: #f0c5af;
+    }
+
+    .safe {
+      color: var(--safe);
+      background: #e4f7ed;
+      border-color: #bae7ce;
+    }
+
+    .emergency {
+      color: var(--danger);
+      background: #fce8e5;
+      border-color: #f2bbb3;
+    }
+
+    .idle {
+      color: #6b7280;
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .sensor-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .sensor-big {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(130deg, #ffffff, #f7fbfa);
+    }
+
+    .sensor-big .label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .sensor-big .value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #0a5347;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      border-color: #8dbeb5;
+    }
+
+    .log {
+      margin-top: 11px;
+      color: var(--muted);
+      min-height: 22px;
+      font-size: 0.95rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes liftIn {
+      from {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      }
+
+      .profile {
+        grid-template-columns: 1fr;
+      }
+
+      .sensor-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Workers</h2>
+      <p>Live Smart Helmet Monitoring</p>
+      <ul id="workerList" class="worker-list"></ul>
+    </aside>
+
+    <main class="main">
+      <section class="card profile">
+        <div id="avatar" class="avatar">--</div>
+        <div>
+          <h3 id="name" class="name">Select Worker</h3>
+          <p id="meta" class="meta">Age: - | Role: -</p>
+          <div class="status-row">
+            <span id="helmetStatus" class="pill not-wearing">Helmet: Not Wearing</span>
+            <span id="emergencyStatus" class="pill idle">Status: --</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h4 class="section-title">Sensor Data</h4>
+        <div class="sensor-wrap">
+          <div class="sensor-big">
+            <p class="label">Temperature</p>
+            <p id="temp" class="value">Not Connected</p>
+          </div>
+          <div class="sensor-big">
+            <p class="label">Humidity</p>
+            <p id="humidity" class="value">Not Connected</p>
+          </div>
+          <div class="sensor-big">
+            <p class="label">Pressure</p>
+            <p id="pressure" class="value">Not Connected</p>
+          </div>
+          <div class="sensor-big">
+            <p class="label">Latitude</p>
+            <p id="latitude" class="value">Not Connected</p>
+          </div>
+          <div class="sensor-big">
+            <p class="label">Longitude</p>
+            <p id="longitude" class="value">Not Connected</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h4 class="section-title">Emergency Actions</h4>
+        <div class="actions">
+          <button class="action-btn" data-service="Ambulance">Call Ambulance</button>
+          <button class="action-btn" data-service="Police">Call Police</button>
+          <button class="action-btn" data-service="Fire">Call Fire</button>
+        </div>
+        <p id="log" class="log"></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const workers = [
+      { id: 1, name: "Jack", age: 29, role: "Site Engineer", emergency: "Safe", sensorData: null },
+      { id: 2, name: "Ethan", age: 34, role: "Safety Officer", emergency: "Safe", sensorData: null },
+      { id: 3, name: "Liam", age: 41, role: "Crane Operator", emergency: "Safe", sensorData: null },
+      { id: 4, name: "Noah", age: 27, role: "Electric Technician", emergency: "Safe", sensorData: null },
+      { id: 5, name: "Mason", age: 31, role: "Machine Supervisor", emergency: "Safe", sensorData: null },
+      { id: 6, name: "Lucas", age: 30, role: "QC Inspector", emergency: "Safe", sensorData: null },
+      { id: 7, name: "Logan", age: 38, role: "Welder", emergency: "Safe", sensorData: null },
+      { id: 8, name: "Aiden", age: 26, role: "Field Assistant", emergency: "Safe", sensorData: null }
+    ];
+
+    const workerList = document.getElementById("workerList");
+    const avatar = document.getElementById("avatar");
+    const nameEl = document.getElementById("name");
+    const metaEl = document.getElementById("meta");
+    const helmetStatus = document.getElementById("helmetStatus");
+    const emergencyStatus = document.getElementById("emergencyStatus");
+
+    const tempEl = document.getElementById("temp");
+    const humidityEl = document.getElementById("humidity");
+    const pressureEl = document.getElementById("pressure");
+    const latitudeEl = document.getElementById("latitude");
+    const longitudeEl = document.getElementById("longitude");
+    const logEl = document.getElementById("log");
+
+    function getInitials(fullName) {
+      return fullName
+        .split(" ")
+        .map((part) => part[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+    }
+
+    function hasLiveSensorData(worker) {
+      return Boolean(worker.sensorData);
+    }
+
+    function getHelmetStatus(worker) {
+      return hasLiveSensorData(worker) ? "Wearing" : "Not Wearing";
+    }
+
+    function renderWorkerList() {
+      workerList.innerHTML = "";
+
+      workers.forEach((worker, index) => {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.className = "worker-btn";
+        button.textContent = worker.name;
+        if (index === 0) button.classList.add("active");
+
+        button.addEventListener("click", () => selectWorker(worker.id));
+
+        li.appendChild(button);
+        workerList.appendChild(li);
+      });
+    }
+
+    function updateActiveButton(workerId) {
+      const buttons = document.querySelectorAll(".worker-btn");
+      buttons.forEach((button, index) => {
+        button.classList.toggle("active", workers[index].id === workerId);
+      });
+    }
+
+    function renderProfile(worker) {
+      avatar.textContent = getInitials(worker.name);
+      nameEl.textContent = worker.name;
+      metaEl.textContent = `Age: ${worker.age} | Role: ${worker.role}`;
+
+      const wearing = getHelmetStatus(worker) === "Wearing";
+      helmetStatus.textContent = `Helmet: ${wearing ? "Wearing" : "Not Wearing"}`;
+      helmetStatus.className = `pill ${wearing ? "wearing" : "not-wearing"}`;
+
+      if (!wearing) {
+        emergencyStatus.textContent = "Status: --";
+        emergencyStatus.className = "pill idle";
+      } else {
+        const emergency = worker.emergency === "Emergency";
+        emergencyStatus.textContent = `Status: ${worker.emergency}`;
+        emergencyStatus.className = `pill ${emergency ? "emergency" : "safe"}`;
+      }
+    }
+
+    function renderSensors(worker) {
+      if (!hasLiveSensorData(worker)) {
+        tempEl.textContent = "Not Connected";
+        humidityEl.textContent = "Not Connected";
+        pressureEl.textContent = "Not Connected";
+        latitudeEl.textContent = "Not Connected";
+        longitudeEl.textContent = "Not Connected";
+        return;
+      }
+
+      tempEl.textContent = worker.sensorData.temperature;
+      humidityEl.textContent = worker.sensorData.humidity;
+      pressureEl.textContent = worker.sensorData.pressure;
+      latitudeEl.textContent = worker.sensorData.latitude;
+      longitudeEl.textContent = worker.sensorData.longitude;
+    }
+
+    function selectWorker(workerId) {
+      const worker = workers.find((item) => item.id === workerId);
+      if (!worker) return;
+
+      updateActiveButton(workerId);
+      renderProfile(worker);
+      renderSensors(worker);
+    }
+
+    function setupEmergencyButtons() {
+      const buttons = document.querySelectorAll(".action-btn");
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const service = button.dataset.service;
+          const currentTime = new Date().toLocaleTimeString();
+          logEl.textContent = `Calling ${service}... request sent at ${currentTime}`;
+        });
+      });
+    }
+
+    renderWorkerList();
+    setupEmergencyButtons();
+    selectWorker(workers[0].id);
+  </script>
+</body>
+</html>
